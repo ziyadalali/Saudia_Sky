@@ -19,7 +19,7 @@ const I18N={
   kmh:"كم/س",dirs:["شمالية","شمالية شرقية","شرقية","جنوبية شرقية","جنوبية","جنوبية غربية","غربية","شمالية غربية"],
   geo:{JOR:"الأردن",IRQ:"العراق",KWT:"الكويت",QAT:"قطر",ARE:"الإمارات",OMN:"عُمان",YEM:"اليمن",EGY:"مصر",RED:"البحر الأحمر",GULF:"الخليج العربي"}},
  en:{skip:"Skip to summary",heat:"Temperature",wind:"Wind",labels:"Labels",light:"Light",dark:"Dark",
-  kicker:"SAUDI LIVE — TEMPERATURE NOW",search:"Search cities",searchPh:"Search a city…",
+  kicker:"SAUDI SKY — TEMPERATURE NOW",search:"Search cities",searchPh:"Search a city…",
   warmest:"Warmest now",coldest:"Coldest now",avg:"Kingdom average",loading:"Loading live data…",
   failed:"Could not load data — try again shortly",stale:"Cached data from",updated:"Updated",
   cities:"cities",feels:"Feels like",hum:"Humidity",windL:"Wind",sunrise:"Sunrise",sunset:"Sunset",
