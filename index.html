@@ -1,80 +1,25 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>سماء السعودية — Saudi Sky</title>
-<meta name="description" content="Live temperature map of Saudi Arabia — 250 cities, Arabic/English, light/dark.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web@1.2.0/index.css">
-<link rel="stylesheet" href="css/style.css?v=4">
-</head>
-<body>
-<a class="skip" href="#rail" data-i18n="skip">تخطَّ إلى الملخص</a>
-<div id="app">
-  <main id="mapwrap" aria-label="Map">
-    <canvas id="map"></canvas>
-    <canvas id="wind"></canvas>
-    <div id="labels" aria-hidden="true"></div>
-    <div id="controls">
-      <div class="seg" role="group" aria-label="Layer">
-        <button data-layer="heat" class="on" data-i18n="heat">الحرارة</button>
-        <button data-layer="wind" data-i18n="wind">الرياح</button>
-        <button data-layer="labels" class="on" data-i18n="labels">الأسماء</button>
-      </div>
-      <div class="seg" role="group" aria-label="Settings">
-        <button id="langBtn">EN</button>
-        <button id="themeBtn" data-i18n="light">فاتح</button>
-        <button id="unitBtn" dir="ltr">°C</button>
-      </div>
-    </div>
-    <div id="zoomctl">
-      <button id="zin" aria-label="Zoom in">+</button>
-      <button id="zout" aria-label="Zoom out">−</button>
-      <button id="zreset" aria-label="Reset view">⌂</button>
-    </div>
-    <div id="legend" dir="ltr" aria-hidden="true"></div>
-    <p id="status" role="status"></p>
-  </main>
-
-  <aside id="rail">
-    <p class="kicker" data-i18n="kicker">سماء السعودية — حرارة الآن</p>
-    <h1 id="headline">…</h1>
-    <p id="sub" class="muted"></p>
-
-    <label class="search">
-      <span class="sr" data-i18n="search">بحث عن مدينة</span>
-      <input id="search" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="ابحث عن مدينة…">
-    </label>
-    <ul id="results" hidden></ul>
-
-    <section id="hero" aria-live="polite">
-      <p id="heroCity" class="muted"></p>
-      <p id="heroTemp" dir="ltr">—</p>
-      <p id="heroSentence"></p>
-      <p id="heroMetrics" class="metrics"></p>
-    </section>
-
-    <section>
-      <h2 data-i18n="warmest">الأدفأ الآن</h2>
-      <ol id="ranked"></ol>
-    </section>
-
-    <section>
-      <h2 data-i18n="coldest">الأبرد الآن</h2>
-      <ol id="rankedCold"></ol>
-    </section>
-
-    <footer class="muted small" id="source"></footer>
-  </aside>
-
-  <section id="detail" hidden aria-label="City detail">
-    <button id="detailClose" aria-label="Close">×</button>
-    <div id="detailBody"></div>
-  </section>
-</div>
-<div id="live" class="sr" aria-live="polite"></div>
-<script src="js/cities.js?v=4"></script>
-<script src="js/boundary.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
-</body>
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>سماء السعودية — Saudi Sky</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://basemaps.cartocdn.com" />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+    
+  <link rel="stylesheet" crossorigin href="./assets/index-jhhynx0a.css"><script type="module" crossorigin src="./assets/index-3226308s.js"></script></head>
+  <body>
+    <div
+      data-generated-space-root=""
+    ></div>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  </body>
 </html>
