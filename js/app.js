@@ -118,7 +118,7 @@ function drawField(){
   const pts=CITIES.map((c,i)=>({lon:c.lon,lat:c.lat,v:state.data[i]?state.data[i].temp:null}))
     .filter(p=>p.v!=null);
   for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){
-    const px=(gx+0.5)/gw*W,py=(gy+0.5)/gh*H,[lon,lat]=unproject(px,py);
+    const lon=VIEW.lon0+(gx+0.5)/gw*(VIEW.lon1-VIEW.lon0);const my=merc(VIEW.lat1)-(gy+0.5)/gh*(merc(VIEW.lat1)-merc(VIEW.lat0));const lat=(2*Math.atan(Math.exp(my))-Math.PI/2)*180/Math.PI;
     let sw=0,sv=0;
     for(const p of pts){const dx=(lon-p.lon)*0.92,dy=lat-p.lat;
       const d2=dx*dx+dy*dy+0.02,w=1/(d2*d2);sw+=w;sv+=w*p.v;}
@@ -138,7 +138,7 @@ function drawMap(){
   if(state.layer==="heat"&&state.data){
     ctx.save();pathRings(ctx,window.SAU_BOUNDARY);ctx.clip();
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-    ctx.drawImage(field,0,0,W,H);ctx.restore();
+    const[x0,y0]=project(VIEW.lon0,VIEW.lat1),[x1,y1]=project(VIEW.lon1,VIEW.lat0);ctx.drawImage(field,x0,y0,x1-x0,y1-y0);ctx.restore();
   }else{ctx.fillStyle=cssVar("--land");pathRings(ctx,window.SAU_BOUNDARY);ctx.fill();}
   /* subtle borders only — no isolines */
   ctx.strokeStyle=cssVar("--muted");ctx.globalAlpha=.55;ctx.lineWidth=1;

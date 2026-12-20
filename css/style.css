@@ -16,7 +16,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15p
 .skip{position:absolute;inset-inline-start:8px;top:-48px;z-index:50;background:var(--ink);color:var(--bg);padding:8px 14px}
 .skip:focus{top:8px}
 #app{display:flex;height:100dvh}
-#mapwrap{position:relative;flex:1;overflow:hidden;background:var(--sea);touch-action:none;cursor:grab}
+#mapwrap{position:relative;flex:1;overflow:hidden;background:var(--sea);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mapwrap:active{cursor:grabbing}
 #mapwrap:active{cursor:grabbing}
 #map,#wind{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
