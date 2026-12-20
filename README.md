@@ -10,7 +10,7 @@ plain HTML, CSS, and vanilla JavaScript.
 
 ![Saudi Sky — English, light](docs/screenshot-en-light.svg)
 
-*Actual screenshots of the running site with live Open-Meteo data (21 Dec 2026, 01:50 AST).*
+*Actual screenshots of the running site with live Open-Meteo data (21 Dec 2026, 02:27 AST).*
 
 ## Features
 
