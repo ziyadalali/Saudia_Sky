@@ -6,8 +6,11 @@ plain HTML, CSS, and vanilla JavaScript.
 
 **Live demo:** https://ziyadalali.github.io/Saudia_Sky/
 
-<!-- Screenshot: add docs/screenshot.png (dark, Arabic) and uncomment:
-![Saudi Sky](docs/screenshot.png) -->
+![Saudi Sky — Arabic, dark](docs/screenshot.svg)
+
+![Saudi Sky — English, light](docs/screenshot-en-light.svg)
+
+*Design previews; live screenshots replace these after deployment.*
 
 ## Features
 
