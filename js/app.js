@@ -16,7 +16,7 @@ const I18N={
   source:'المصدر: <a href="https://open-meteo.com">Open-Meteo</a> · الحدود: geoBoundaries/OpenStreetMap · المدن: GeoNames. الحرارة بين المدن تقديرية بالاستيفاء من ٢٥٠ نقطة.',
   coldN:"الشمال بارد، والجنوب دافئ",coldNW:"الشمال بارد، والساحل دافئ",hot:"حرّ في كل المملكة",
   mild:"أجواء معتدلة في معظم المملكة",cold:"برد يعمّ المملكة",spread:"فارق",between:"بين",and:"و",
-  kmh:"كم/س",dirs:["شمالية","شمالية شرقية","شرقية","جنوبية شرقية","جنوبية","جنوبية غربية","غربية","شمالية غربية"],
+  kmh:"كم/س",ast:"بتوقيت السعودية",avgNote:"متوسط ٢٥٠ نقطة قياس",dirs:["شمالية","شمالية شرقية","شرقية","جنوبية شرقية","جنوبية","جنوبية غربية","غربية","شمالية غربية"],
   geo:{JOR:"الأردن",IRQ:"العراق",KWT:"الكويت",QAT:"قطر",ARE:"الإمارات",OMN:"عُمان",YEM:"اليمن",EGY:"مصر",RED:"البحر الأحمر",GULF:"الخليج العربي"}},
  en:{skip:"Skip to summary",heat:"Temperature",wind:"Wind",labels:"Labels",light:"Light",dark:"Dark",
   kicker:"SAUDI SKY — TEMPERATURE NOW",search:"Search cities",searchPh:"Search a city…",
@@ -27,13 +27,14 @@ const I18N={
   source:'Source: <a href="https://open-meteo.com">Open-Meteo</a> · Boundaries: geoBoundaries/OpenStreetMap · Cities: GeoNames. Temperatures between cities are interpolated from 250 points.',
   coldN:"Cold north, warm south",coldNW:"Cold north, warm coast",hot:"Hot across the Kingdom",
   mild:"Mild across most of the Kingdom",cold:"Cold across the Kingdom",spread:"Spread",between:"between",and:"and",
-  kmh:"km/h",dirs:["N","NE","E","SE","S","SW","W","NW"],
+  kmh:"km/h",ast:"AST",avgNote:"Mean of 250 station points",dirs:["N","NE","E","SE","S","SW","W","NW"],
   geo:{JOR:"Jordan",IRQ:"Iraq",KWT:"Kuwait",QAT:"Qatar",ARE:"UAE",OMN:"Oman",YEM:"Yemen",EGY:"Egypt",RED:"Red Sea",GULF:"Arabian Gulf"}}};
 const t=()=>I18N[state.lang];
 const name=c=>state.lang==="ar"?c.ar:c.en;
 const altName=c=>state.lang==="ar"?c.en:c.ar;
 const conv=v=>state.unit==="C"?v:v*9/5+32;
 const fmt=v=>v==null||isNaN(v)?"—":Math.round(conv(v))+"°";
+const bdi=v=>'<bdi dir="ltr">'+v+"</bdi>";
 const dirName=d=>t().dirs[Math.round(((d%360)+360)%360/45)%8];
 const timeFmt=ts=>new Date(ts).toLocaleTimeString(state.lang==="ar"?"ar-SA-u-nu-latn":"en-GB",
   {hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"});
@@ -145,7 +146,7 @@ function drawMap(){
   drawLabels();
 }
 const GEO=[["JOR",36.6,31.6,0],["IRQ",43.8,33.2,0],["KWT",47.6,29.4,0],["QAT",51.2,25.3,0],
-  ["ARE",54.4,24.2,0],["OMN",57.6,21.6,0],["YEM",47.6,15.4,0],["EGY",31.8,27.6,0],
+  ["ARE",54.4,24.2,0],["OMN",57.6,21.6,0],["YEM",47.6,15.4,0],["EGY",32.6,27.4,0],
   ["RED",37.6,22.6,-58],["GULF",51.6,27.3,-38]];
 function drawLabels(){
   const box=$("#labels");box.innerHTML="";
@@ -157,21 +158,30 @@ function drawLabels(){
     if(rot)el.style.transform=`translate(-50%,-50%) rotate(${rot}deg)`;
     box.appendChild(el);}
   if(!state.data)return;
-  const maxImp=cam.scale>2.2?3:cam.scale>1.35?2:1;
+  const PRIORITY=["Riyadh","Jeddah","Makkah","Madinah","Dammam","Tabuk","Taif","Ha'il","Buraydah","Najran","Khamis Mushait","Al Hufuf","Turaif","Arar","Sakakah","Qurayyat","Al Jubayl","Abha","Yanbu","Jizan","Bishah","Al Kharj","Hafar Al Batin","Rafha","Al-Ula","Wadi ad-Dawasir","Sharurah","Tayma","Duba","Qaisumah"];
+  const prio=c=>{const i=PRIORITY.indexOf(c.en);return i<0?100+c.imp*10:i;};
+  const maxImp=cam.scale>2.2?3:cam.scale>1.3?2:2;
   const placed=[];
-  const order=CITIES.map((c,i)=>i).sort((a,b)=>CITIES[a].imp-CITIES[b].imp);
-  for(const i of order){const c=CITIES[i];if(c.imp>maxImp)continue;
+  const order=CITIES.map((c,i)=>i).filter(i=>CITIES[i].imp<=maxImp||PRIORITY.includes(CITIES[i].en))
+    .sort((a,b)=>prio(CITIES[a])-prio(CITIES[b]));
+  const OFFS=[[0,0],[-46,0],[46,0],[0,26],[0,-30],[-46,24],[46,24],[-46,-28],[46,-28]];
+  for(const i of order){const c=CITIES[i];
     const d=state.data[i];if(!d)continue;
     const[x,y]=project(c.lon,c.lat);
-    if(x<10||y<10||x>W-10||y>H-10)continue;
-    const w=64,h=34;
-    if(placed.some(p=>Math.abs(p[0]-x)<w&&Math.abs(p[1]-y)<h))continue;
-    placed.push([x,y]);
+    if(x<24||y<16||x>W-24||y>H-16)continue;
+    const label=name(c), w=Math.max(52,label.length*8+26), h=32;
+    let spot=null;
+    for(const[dx,dy]of OFFS){const cx=x+dx,cy=y+dy;
+      if(cx-w/2<4||cx+w/2>W-4||cy<8||cy+h>H-4)continue;
+      if(placed.some(r=>Math.abs(r[0]-cx)<(r[2]+w)/2&&Math.abs(r[1]-cy)<(r[3]+h)/2))continue;
+      spot=[cx,cy];break;}
+    if(!spot)continue;
+    placed.push([spot[0],spot[1],w,h]);
     const b=document.createElement("button");
     b.className="lbl"+(c.imp===1?" major":"");b.type="button";
-    b.style.left=x+"px";b.style.top=(y-4)+"px";
+    b.style.left=spot[0]+"px";b.style.top=(spot[1]-4)+"px";
     b.setAttribute("aria-label",name(c)+" "+fmt(d.temp));
-    b.innerHTML='<span class="dot"></span><b>'+fmt(d.temp)+'</b> '+name(c);
+    b.innerHTML='<span class="dot"></span><bdi dir="ltr"><b>'+fmt(d.temp)+'</b></bdi> '+name(c);
     b.addEventListener("click",()=>selectCity(i,true));
     box.appendChild(b);}
 }
@@ -233,8 +243,8 @@ function stats(){
   const sorted=[...vals].sort((a,b)=>b.d.temp-a.d.temp);
   const north=vals.filter(x=>x.c.lat>27),coast=vals.filter(x=>x.c.lon<40&&x.c.lat<24);
   const mean=a=>a.reduce((s,x)=>s+x.d.temp,0)/Math.max(1,a.length);
-  return{vals,avg,hot:sorted[0],cold:sorted[sorted.length-1],warm:sorted.slice(0,8),
-    coldList:sorted.slice(-8).reverse(),north:mean(north),coast:mean(coast)};
+  return{vals,avg,hot:sorted[0],cold:sorted[sorted.length-1],warm:sorted.slice(0,5),
+    coldList:sorted.slice(-5).reverse(),north:mean(north),coast:mean(coast)};
 }
 function headline(s){
   if(s.avg>=36)return t().hot;
@@ -247,8 +257,8 @@ function rankList(el,items){
   el.innerHTML="";
   items.forEach((x,i)=>{const li=document.createElement("li");
     const b=document.createElement("button");b.type="button";
-    b.innerHTML='<span class="rank">'+(i+1)+'</span><span>'+name(x.c)+
-      ' <span class="alt">'+altName(x.c)+'</span></span><span class="temp">'+fmt(x.d.temp)+'</span>';
+    b.innerHTML='<span class="rank">'+(i+1)+'</span><span class="rname">'+name(x.c)+
+      ' <span class="alt">'+altName(x.c)+'</span></span><span class="temp">'+bdi(fmt(x.d.temp))+'</span>';
     b.addEventListener("click",()=>selectCity(x.c.id,true));
     li.appendChild(b);el.appendChild(li);});
 }
@@ -256,31 +266,34 @@ function renderRail(){
   if(!state.data)return;
   const s=stats();
   $("#headline").textContent=headline(s);
-  $("#sub").textContent=s.vals.length+" "+t().cities+" · "+t().updated+" "+timeFmt(state.updated)+
-    " · "+t().spread+" "+fmt(s.cold.d.temp)+"–"+fmt(s.hot.d.temp);
+  $("#sub").innerHTML=bdi(s.vals.length)+" "+t().cities+" · "+t().updated+" "+bdi(timeFmt(state.updated))+" "+t().ast+
+    " · "+t().spread+" "+bdi(fmt(s.cold.d.temp)+"–"+fmt(s.hot.d.temp));
   const sel=state.selected!=null?{c:CITIES[state.selected],d:state.data[state.selected]}:null;
   if(sel&&sel.d){
     $("#heroCity").textContent=name(sel.c)+" · "+altName(sel.c);
     $("#heroTemp").textContent=fmt(sel.d.temp);
-    $("#heroSentence").textContent=t().feels+" "+fmt(sel.d.feels);
-    $("#heroMetrics").textContent=t().hum+" "+Math.round(sel.d.hum)+"% · "+t().windL+" "+
-      dirName(sel.d.wdir)+" "+Math.round(sel.d.wind)+" "+t().kmh;
+    $("#heroSentence").innerHTML=t().feels+" "+bdi(fmt(sel.d.feels));
+    $("#heroMetrics").innerHTML=t().hum+" "+bdi(Math.round(sel.d.hum)+"%")+" · "+t().windL+" "+
+      dirName(sel.d.wdir)+" "+bdi(Math.round(sel.d.wind))+" "+t().kmh;
   }else{
     $("#heroCity").textContent=t().avg;
     $("#heroTemp").textContent=fmt(s.avg);
-    $("#heroSentence").textContent=t().warmest+": "+name(s.hot.c)+" "+fmt(s.hot.d.temp)+
-      " · "+t().coldest+": "+name(s.cold.c)+" "+fmt(s.cold.d.temp);
-    $("#heroMetrics").textContent="";
+    $("#heroSentence").innerHTML=t().warmest+": "+name(s.hot.c)+" "+bdi(fmt(s.hot.d.temp))+
+      " · "+t().coldest+": "+name(s.cold.c)+" "+bdi(fmt(s.cold.d.temp));
+    $("#heroMetrics").textContent=t().avgNote;
   }
   rankList($("#ranked"),s.warm);rankList($("#rankedCold"),s.coldList);
   $("#source").innerHTML=t().source;
   $("#status").textContent=state.stale?t().stale+" "+timeFmt(state.updated):"";
 }
 function renderLegend(){
-  const el=$("#legend");el.innerHTML="<span>"+fmt(5)+"</span>";
-  for(let v=5;v<=45;v+=4){const[r,g,b]=rampColor(v);
-    const i=document.createElement("i");i.style.background=`rgb(${r},${g},${b})`;el.appendChild(i);}
-  el.innerHTML+="<span>"+fmt(45)+"+</span>";
+  const el=$("#legend");el.setAttribute("dir","ltr");
+  let bar='<div class="bar">';
+  for(let v=5;v<45;v+=2){const[r,g,b]=rampColor(v);
+    bar+='<i style="background:rgb('+r+","+g+","+b+')"></i>';}
+  bar+="</div>";
+  const ticks=[5,15,25,35,45].map(v=>"<span>"+fmt(v)+(v===45?"+":"")+"</span>").join("");
+  el.innerHTML=bar+'<div class="ticks">'+ticks+"</div>";
 }
 
 /* ---------- city detail ---------- */
@@ -292,12 +305,12 @@ async function selectCity(id,open){
   lastFocus=document.activeElement;box.hidden=false;$("#detailClose").focus();
   const hhmm=s=>s?s.slice(11,16):"—";
   body.innerHTML="<h2>"+name(c)+"</h2><p class='muted'>"+altName(c)+"</p>"+
-    "<p class='big'>"+fmt(d.temp)+"</p>"+
+    "<p class='big' dir='ltr'>"+fmt(d.temp)+"</p>"+
     "<dl class='dgrid'>"+
-    "<div><dt>"+t().feels+"</dt><dd>"+fmt(d.feels)+"</dd></div>"+
-    "<div><dt>"+t().hum+"</dt><dd>"+Math.round(d.hum)+"%</dd></div>"+
-    "<div><dt>"+t().windL+"</dt><dd>"+dirName(d.wdir)+" "+Math.round(d.wind)+" "+t().kmh+"</dd></div>"+
-    "<div><dt>"+t().sunrise+" / "+t().sunset+"</dt><dd>"+hhmm(d.sunrise)+" / "+hhmm(d.sunset)+"</dd></div></dl>"+
+    "<div><dt>"+t().feels+"</dt><dd>"+bdi(fmt(d.feels))+"</dd></div>"+
+    "<div><dt>"+t().hum+"</dt><dd>"+bdi(Math.round(d.hum)+"%")+"</dd></div>"+
+    "<div><dt>"+t().windL+"</dt><dd>"+dirName(d.wdir)+" "+bdi(Math.round(d.wind))+" "+t().kmh+"</dd></div>"+
+    "<div><dt>"+t().sunrise+" / "+t().sunset+"</dt><dd dir='ltr'>"+hhmm(d.sunrise)+" / "+hhmm(d.sunset)+"</dd></div></dl>"+
     "<h2 style='font-size:16px;font-family:var(--sans);font-weight:700'>"+t().next24+"</h2>"+
     "<canvas class='chart' id='chart'></canvas>"+
     "<h2 style='font-size:16px;font-family:var(--sans);font-weight:700'>"+t().next7+"</h2><div id='days'></div>";
@@ -321,7 +334,11 @@ function drawChart(det){
   c.fillStyle=cssVar("--rust");const y0=h-14-(slice[0]-mn)/(mx-mn)*(h-34);
   c.beginPath();c.arc(4,y0,3.5,0,7);c.fill();
   c.fillStyle=cssVar("--muted");c.font="11px sans-serif";
-  c.fillText(fmt(mx-1),4,12);c.fillText(fmt(mn+1),4,h-2);
+  c.fillText(fmt(mx-1),4,12);c.fillText(fmt(mn+1),4,h-16);
+  c.textAlign="center";
+  for(let i=0;i<slice.length;i+=6){const x=i/(slice.length-1)*(w-8)+4;
+    c.fillText(times[start+i].slice(11,16),Math.min(Math.max(x,16),w-16),h-2);}
+  c.textAlign="start";
 }
 function drawDays(det){
   const el=$("#days");if(!el)return;
@@ -329,13 +346,14 @@ function drawDays(det){
   const lo=Math.min(...mn),hi=Math.max(...mx);
   el.innerHTML=det.daily.time.map((day,i)=>{
     const label=new Date(day+"T12:00:00").toLocaleDateString(
-      state.lang==="ar"?"ar-SA-u-nu-latn":"en-GB",{weekday:"long",day:"numeric",month:"short"});
+      state.lang==="ar"?"ar-SA-u-nu-latn":"en-GB",{weekday:"short",day:"numeric",month:"short"});
     const left=(mn[i]-lo)/(hi-lo)*100,width=(mx[i]-mn[i])/(hi-lo)*100;
     return "<div class='day'><span>"+label+"</span><span class='range'><i style='inset-inline-start:"+
       left+"%;width:"+width+"%'></i></span><span>"+fmt(mn[i])+" – "+fmt(mx[i])+"</span></div>";
   }).join("");
 }
-function closeDetail(){$("#detail").hidden=true;
+function closeDetail(){$("#detail").hidden=true;state.selected=null;
+  cam={scale:1,ox:0,oy:0};renderRail();drawMap();
   if(lastFocus&&lastFocus.focus)lastFocus.focus();}
 $("#detailClose").addEventListener("click",closeDetail);
 document.addEventListener("keydown",e=>{
@@ -351,7 +369,7 @@ $("#search").addEventListener("input",e=>{
   box.innerHTML="";box.hidden=!hits.length;
   hits.forEach(c=>{const li=document.createElement("li"),b=document.createElement("button");
     b.type="button";b.innerHTML="<span>"+name(c)+" <span class='alt'>"+altName(c)+"</span></span><span>"+
-      fmt(state.data[c.id].temp)+"</span>";
+      bdi(fmt(state.data[c.id].temp))+"</span>";
     b.addEventListener("click",()=>{box.hidden=true;selectCity(c.id,true);});
     li.appendChild(b);box.appendChild(li);});
 });
@@ -383,7 +401,9 @@ document.querySelectorAll("[data-layer]").forEach(b=>b.addEventListener("click",
 
 /* ---------- pan / zoom ---------- */
 const wrap=$("#mapwrap");let drag=null;
-wrap.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,ox:cam.ox,oy:cam.oy,moved:false};
+wrap.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button,input,a,#controls,#zoomctl,#legend"))return;
+  drag={x:e.clientX,y:e.clientY,ox:cam.ox,oy:cam.oy,moved:false};
   wrap.setPointerCapture(e.pointerId);});
 wrap.addEventListener("pointermove",e=>{if(!drag)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
