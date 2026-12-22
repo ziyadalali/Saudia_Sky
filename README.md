@@ -1,10 +1,18 @@
-# Saudi Sky — سماء السعودية
+<p align="center">
+  <img src="logo.svg" alt="Saudi Sky سماء السعودية — Isotherm Dome logo" width="168">
+</p>
 
-A live temperature map of Saudi Arabia: 250 cities and towns, Arabic/English,
-light/dark, in a quiet editorial design. No framework, no build step —
-plain HTML, CSS, and vanilla JavaScript.
+<h1 align="center">Saudi Sky — سماء السعودية</h1>
 
-**Live demo:** https://ziyadalali.github.io/Saudia_Sky/
+<p align="center">
+  A live temperature map of Saudi Arabia: 250 cities and towns, Arabic/English,
+  light/dark, in a quiet editorial design. No framework, no build step —
+  plain HTML, CSS, and vanilla JavaScript.
+</p>
+
+<p align="center">
+  <strong>Live demo:</strong> <a href="https://ziyadalali.github.io/Saudia_Sky/">https://ziyadalali.github.io/Saudia_Sky/</a>
+</p>
 
 ![Saudi Sky — Arabic, dark](docs/screenshot.svg)
 
@@ -35,7 +43,7 @@ plain HTML, CSS, and vanilla JavaScript.
   show both languages.
 - **Light/dark** with the same temperature ramp in both (the ramp is data,
   not decoration). Theme, language, and °C/°F persist.
-- Pan/zoom map, zoom-aware label decluttering, keyboard support (`/` to
+- Map locked on Saudi Arabia, label decluttering, keyboard support (`/` to
   search, `Esc` to close), ARIA live announcements, 44px touch targets,
   mobile bottom-sheet layout.
 - Typography: [Thmanyah](https://font.thmanyah.com) Serif Display for the
@@ -46,7 +54,7 @@ plain HTML, CSS, and vanilla JavaScript.
 
 ```
 Browser ──fetch──▶ Open-Meteo API (chunked, 50 locations/request)
-   │                     │
+   │
    ├─ localStorage cache (45 min) ── stale fallback with timestamp
    ├─ IDW interpolation ──▶ canvas heat field, clipped to boundary
    └─ wind particles ──▶ advected through interpolated wind field
@@ -87,8 +95,8 @@ All paths are relative, so it works from a GitHub Pages project subpath
 Vanilla JS (ES2020), Canvas 2D, CSS custom properties for theming.
 Data files are generated once and committed:
 
-- `js/cities.js` — 250 cities from GeoNames (CC BY 4.0)
-- `js/boundary.js` — Saudi + neighbour boundaries from geoBoundaries
+- 250 cities from GeoNames (CC BY 4.0), bundled in `assets/`
+- Saudi + neighbour boundaries from geoBoundaries, bundled in `assets/`
   gbOpen ADM0 (OpenStreetMap, ODbL), simplified
 
 ## Data sources & attribution

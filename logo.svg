@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 54" width="168" height="108" role="img" aria-label="Saudi Sky سماء السعودية — Isotherm Dome logo">
+  <title>Saudi Sky سماء السعودية</title>
+  <defs>
+    <clipPath id="domeClip">
+      <path d="M4 44a38 38 0 0 1 76 0Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#domeClip)">
+    <path d="M0 6.00 H54 L62 9.20 H84 V15.68 H62 L54 12.48 H0 Z" fill="#5B7180"/>
+    <path d="M0 13.88 H54 L62 17.08 H84 V23.56 H62 L54 20.36 H0 Z" fill="#2F7A7A"/>
+    <path d="M0 21.76 H54 L62 24.96 H84 V31.44 H62 L54 28.24 H0 Z" fill="#D8C29A"/>
+    <path d="M0 29.64 H54 L62 32.84 H84 V39.32 H62 L54 36.12 H0 Z" fill="#D99A3D"/>
+    <path d="M0 37.52 H54 L62 40.72 H84 V47.20 H62 L54 44.00 H0 Z" fill="#C05A36"/>
+  </g>
+  <path d="M4 44a38 38 0 0 1 76 0" fill="none" stroke="#B9975B" stroke-width="2.6"/>
+  <rect x="1" y="48" width="82" height="3.2" fill="#B9975B"/>
+</svg>
