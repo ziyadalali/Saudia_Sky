@@ -14,13 +14,21 @@
     <link rel="preconnect" href="https://basemaps.cartocdn.com" />
     <link rel="preconnect" href="https://unpkg.com" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+    <!-- MapLibre JS/CSS and fonts load dynamically after first paint
+         (saudi-live.ts): as blocking tags here, a hung CDN request
+         left the Muse Android shell on a blank screen. -->
     
-  <link rel="stylesheet" crossorigin href="./assets/index-6cevjj74.css"><script type="module" crossorigin src="./assets/index-y9y7ek7a.js"></script></head>
-  <body>
-    <div
-      data-generated-space-root=""
-    ></div>
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-9ddbm705.css"><script type="module" crossorigin src="./assets/index-p1rhnxy0.js"></script></head>
+  <body style="background:#0E0D0B">
+    <div data-generated-space-root="">
+      <!-- Static first paint: replaced by React on mount, so the page
+           is never blank even if the bundle or network stalls. -->
+      <div style="height:100%;display:grid;place-items:center;background:#0E0D0B;color:#EDE6DA;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+        <div>
+          <div style="font-size:22px;font-weight:600">سماء السعودية</div>
+          <div style="color:#A79E8F;font-size:13px;margin-top:8px">جارٍ تحميل درجات الحرارة المباشرة…</div>
+        </div>
+      </div>
+    </div>
   </body>
 </html>
